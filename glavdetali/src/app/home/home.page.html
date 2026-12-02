@@ -1,0 +1,119 @@
+<main class="page">
+  <section class="card">
+    <div class="topbar">
+      <h1 class="title">Подбор по автомобилю</h1>
+      <button tuiButton type="button" appearance="secondary" size="s" (click)="toggleTheme()">
+        {{ isDark() ? 'Dark' : 'Light' }}
+      </button>
+    </div>
+
+    <div class="grid">
+      <tui-combo-box
+        [formControl]="brandControl"
+        [tuiTextfieldCleaner]="true"
+        tuiTextfieldSize="l"
+        [stringify]="stringifyString"
+      >
+        Марка
+        <input tuiTextfield [placeholder]="brandPlaceholder()" />
+        @if (brandLabels().length) {
+          <tui-data-list-wrapper
+            *tuiDataList
+            [items]="brandGroups() | tuiFilterByInput: matcher"
+            [labels]="brandLabels()"
+            emptyContent="Nothing found"
+          />
+        } @else {
+          <tui-data-list-wrapper
+            *tuiDataList
+            [items]="brandItems() | tuiFilterByInput: matcher"
+            emptyContent="Nothing found"
+          />
+        }
+      </tui-combo-box>
+
+      <tui-combo-box
+        [formControl]="modelControl"
+        [tuiTextfieldCleaner]="true"
+        tuiTextfieldSize="l"
+        [stringify]="stringifyString"
+        [search]="modelSearch()"
+        (searchChange)="modelSearch.set($event)"
+      >
+        Модель
+        <input tuiTextfield [placeholder]="modelPlaceholder()" />
+        <tui-data-list *tuiDataList emptyContent="Nothing found">
+          @for (group of filteredModelGroups(); track trackGroup($index, group)) {
+            @if ($index > 0 && !group.nestInPreviousSection) {
+              <div class="group-separator" role="presentation"></div>
+            }
+            @if (group.sectionTitle) {
+              <div class="group-section" role="presentation">{{ group.sectionTitle }}</div>
+            }
+            @if (group.label) {
+              <div
+                class="group-label"
+                [class.group-label_sub]="!!group.sectionTitle || group.nestInPreviousSection"
+                role="presentation"
+              >
+                {{ group.label }}
+              </div>
+            }
+            @for (item of group.items; track trackItem($index, item)) {
+              @if (isExpandable(item)) {
+                <div
+                  class="tree-parent"
+                  role="button"
+                  tabindex="0"
+                  [attr.aria-expanded]="isNodeExpanded(item)"
+                  (mousedown)="$event.preventDefault(); $event.stopPropagation()"
+                  (click)="toggleExpanded(item.id, $event)"
+                  (keydown.enter)="toggleExpanded(item.id, $event)"
+                  (keydown.space)="toggleExpanded(item.id, $event)"
+                >
+                  <span
+                    class="tree-toggle"
+                    [style.--t-icon]="
+                      isNodeExpanded(item)
+                        ? 'url(/assets/icons/minus-16px.svg)'
+                        : 'url(/assets/icons/plus-16px.svg)'
+                    "
+                  ></span>
+                  <span class="tree-parent-label">{{ item.label }}</span>
+                </div>
+                @if (isNodeExpanded(item)) {
+                  @for (child of item.children; track trackLeaf($index, child)) {
+                    <button tuiOption type="button" class="tree-child" [value]="child.value">
+                      <span class="item-label">
+                        <span class="item-label-main">{{ child.label }}</span>
+                        @if (child.secondaryLabel) {
+                          <span class="item-label-secondary">{{ child.secondaryLabel }}</span>
+                        }
+                      </span>
+                    </button>
+                  }
+                }
+              } @else {
+                <button tuiOption type="button" [value]="item">{{ item }}</button>
+              }
+            }
+          }
+        </tui-data-list>
+      </tui-combo-box>
+
+      <tui-combo-box
+        [formControl]="trimControl"
+        [tuiTextfieldCleaner]="true"
+        tuiTextfieldSize="l"
+        [stringify]="stringifyString"
+      >
+        Модификация
+        <tui-data-list-wrapper
+          *tuiDataList
+          [items]="trims | tuiFilterByInput: matcher"
+          emptyContent="Nothing found"
+        />
+      </tui-combo-box>
+    </div>
+  </section>
+</main>

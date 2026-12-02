@@ -1,0 +1,31 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@import "./taiga-ui.css";
+
+@font-face {
+  font-family: "ALS Wagon";
+  src: url("/assets/fonts/als_wagon.woff2") format("woff2");
+  /* Allow matching any requested weight (e.g. Tailwind `font-semibold`). */
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+.font-als-wagon {
+  font-family: "ALS Wagon", var(--font-sans), -apple-system, BlinkMacSystemFont, system-ui,
+    "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto,
+    "Helvetica Neue", sans-serif;
+  background: var(--tui-background-base);
+  color: var(--tui-text-primary);
+}
+

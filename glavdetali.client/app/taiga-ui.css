@@ -1,0 +1,956 @@
+/* Taiga UI theme tokens + minimal combobox styling for React.
+   Goal: visually match Angular Taiga UI combobox as close as possible. */
+
+/* Fonts: Angular Taiga UI uses Manrope; Next already loads it in `layout.tsx`.
+   Keeping fallback + font vars for consistency with Taiga tokens. */
+:root {
+  --tui-font-heading: var(--font-sans), -apple-system, BlinkMacSystemFont, system-ui, Roboto,
+    "Segoe UI", "Helvetica Neue", sans-serif;
+  --tui-font-text: var(--tui-font-heading);
+  --tui-font-offset: 0rem;
+
+  /* Typography (close to Taiga defaults, needed for floating-label sizing). */
+  --tui-font-text-xs: normal calc(var(--tui-font-offset) + 0.75rem) / calc(16 / 12)
+    var(--tui-font-text);
+  --tui-font-text-s: normal calc(var(--tui-font-offset) + 0.875rem) / calc(20 / 14)
+    var(--tui-font-text);
+  --tui-font-text-m: normal calc(var(--tui-font-offset) + 1rem) / calc(24 / 16)
+    var(--tui-font-text);
+  --tui-font-text-ui-m: var(--tui-font-text-m);
+
+  --tui-radius-xs: 0.25rem;
+  --tui-radius-s: 0.5rem;
+  --tui-radius-m: 0.625rem;
+  --tui-radius-l: 0.75rem;
+  --tui-radius-xl: 1.5rem;
+
+  --tui-height-xs: 1.5rem;
+  --tui-height-s: 2rem;
+  --tui-height-m: 2.75rem;
+  --tui-height-l: 3.5rem;
+
+  --tui-padding-s: 0.625rem;
+  --tui-padding-m: 0.75rem;
+  --tui-padding-l: 1rem;
+
+  --tui-duration: 0.3s;
+  --tui-duration-fast: 0.12s;
+  --tui-disabled-opacity: 0.56;
+}
+
+/* Palette (copied from `@taiga-ui/core/styles/theme/palette.less`).
+   Keep it verbatim to match Taiga colors for light/dark. */
+@media screen {
+  [tuitheme="light"] {
+    color-scheme: light;
+  }
+
+  /* Default palette is light, but MUST be defined before dark
+     (otherwise `:root` overrides `[tuitheme="dark"]` on `<html>`). */
+  :root,
+  [tuitheme="light"] {
+    --tui-background-base: #fff;
+    --tui-background-base-alt: #f6f6f6;
+    --tui-background-neutral-1: rgba(0, 0, 0, 0.04);
+    --tui-background-neutral-1-hover: rgba(0, 0, 0, 0.04);
+    --tui-background-neutral-1-pressed: rgba(0, 0, 0, 0.12);
+    --tui-background-neutral-2: rgba(0, 0, 0, 0.08);
+    --tui-background-neutral-2-hover: rgba(0, 0, 0, 0.1);
+    --tui-background-neutral-2-pressed: rgba(0, 0, 0, 0.14);
+    --tui-background-accent-1: #526ed3;
+    --tui-background-accent-1-hover: #6c86e2;
+    --tui-background-accent-1-pressed: #314692;
+    --tui-background-accent-2: #ff7043;
+    --tui-background-accent-2-hover: #ff9a94;
+    --tui-background-accent-2-pressed: #e7716a;
+    --tui-background-accent-opposite: #000;
+    --tui-background-accent-opposite-hover: #333;
+    --tui-background-accent-opposite-pressed: #808080;
+    --tui-background-elevation-1: #fff;
+    --tui-background-elevation-2: #fff;
+    --tui-background-elevation-3: #fff;
+
+    --tui-service-autofill-background: #fff5c0;
+    --tui-service-selection-background: rgba(112, 182, 246, 0.12);
+    --tui-service-backdrop: rgba(0, 0, 0, 0.75);
+    --tui-border-normal: rgba(0, 0, 0, 0.1);
+    --tui-border-hover: rgba(0, 0, 0, 0.16);
+    --tui-border-focus: rgba(51, 51, 51, 0.64);
+
+    --tui-status-negative: rgba(244, 87, 37, 1);
+    --tui-status-negative-pale: rgba(244, 87, 37, 0.12);
+    --tui-status-negative-pale-hover: rgba(244, 87, 37, 0.24);
+    --tui-status-positive: rgba(74, 201, 155, 1);
+    --tui-status-positive-pale: rgba(74, 201, 155, 0.12);
+    --tui-status-positive-pale-hover: rgba(74, 201, 155, 0.24);
+    --tui-status-warning: rgba(255, 199, 0, 1);
+    --tui-status-warning-pale: rgba(255, 199, 0, 0.12);
+    --tui-status-warning-pale-hover: rgba(255, 199, 0, 0.24);
+    --tui-status-info: rgba(112, 182, 246, 1);
+    --tui-status-info-pale: rgba(112, 182, 246, 0.12);
+    --tui-status-info-pale-hover: rgba(112, 182, 246, 0.24);
+    --tui-status-neutral: rgb(121, 129, 140);
+
+    --tui-text-primary: rgba(27, 31, 59, 1);
+    --tui-text-secondary: rgba(27, 31, 59, 0.65);
+    --tui-text-tertiary: rgba(27, 31, 59, 0.4);
+    --tui-text-primary-on-accent-1: #fff;
+    --tui-text-primary-on-accent-2: #fff;
+    --tui-text-action: #4c66c3;
+    --tui-text-action-hover: #6c86e2;
+    --tui-text-positive: #3aa981;
+    --tui-text-positive-hover: #7ac5aa;
+    --tui-text-negative: #dd4c1e;
+    --tui-text-negative-hover: #e38163;
+
+    --tui-background-button-dropdown-default: #171a1c;
+
+    --tui-shadow-popup: 0 .375rem 2rem rgba(0, 0, 0, .12);
+  }
+
+  [tuitheme="dark"] {
+    color-scheme: dark;
+
+    --tui-background-base: #222;
+    --tui-background-base-alt: #333;
+    --tui-background-neutral-1: rgba(255, 255, 255, 0.08);
+    --tui-background-neutral-1-hover: rgba(255, 255, 255, 0.08);
+    --tui-background-neutral-1-pressed: rgba(255, 255, 255, 0.24);
+    --tui-background-neutral-2: rgba(255, 255, 255, 0.24);
+    --tui-background-neutral-2-hover: rgba(255, 255, 255, 0.32);
+    --tui-background-neutral-2-pressed: rgba(255, 255, 255, 0.4);
+    --tui-background-accent-opposite: #fff;
+    --tui-background-accent-opposite-hover: #f6f6f6;
+    --tui-background-accent-opposite-pressed: #ededed;
+    --tui-background-elevation-1: #292929;
+    --tui-background-elevation-2: #2f2f2f;
+    --tui-background-elevation-3: #373737;
+
+    --tui-service-autofill-background: rgb(85, 74, 42);
+    --tui-border-normal: rgba(255, 255, 255, 0.14);
+    --tui-border-hover: rgba(255, 255, 255, 0.6);
+    --tui-border-focus: rgba(255, 255, 255, 0.64);
+
+    --tui-status-negative: rgba(255, 140, 103, 1);
+    --tui-status-negative-pale: rgba(244, 87, 37, 0.32);
+    --tui-status-negative-pale-hover: rgba(244, 87, 37, 0.4);
+    --tui-status-positive: rgb(74, 201, 155);
+    --tui-status-positive-pale: rgba(74, 201, 155, 0.32);
+    --tui-status-positive-pale-hover: rgba(74, 201, 155, 0.4);
+    --tui-status-warning: rgb(255, 199, 0);
+    --tui-status-warning-pale: rgba(255, 199, 0, 0.32);
+    --tui-status-warning-pale-hover: rgba(255, 199, 0, 0.4);
+    --tui-status-info: rgb(112, 182, 246);
+    --tui-status-info-pale: rgba(112, 182, 246, 0.32);
+    --tui-status-info-pale-hover: rgba(112, 182, 246, 0.4);
+    --tui-status-neutral: rgb(149, 155, 164);
+
+    --tui-text-primary: rgba(255, 255, 255, 1);
+    --tui-text-secondary: rgba(255, 255, 255, 0.72);
+    --tui-text-tertiary: rgba(255, 255, 255, 0.6);
+    --tui-text-action: #6788ff;
+    --tui-text-action-hover: #526ed3;
+    --tui-text-positive: #44c596;
+    --tui-text-positive-hover: #3aa981;
+    --tui-text-negative: #ff8c67;
+    --tui-text-negative-hover: #bb593a;
+
+    --tui-background-button-dropdown-default: #fff;
+
+    /* Taiga defines popup shadows in light palette; provide matching dark defaults. */
+    --tui-shadow-popup: 0 .375rem 2rem rgba(0, 0, 0, 0.25);
+  }
+}
+
+/* === Taiga-like combobox === */
+.tui-combobox {
+  /* Taiga legacy primitive-textfield uses `--tui-font-text-s` for size m.
+     We keep UI-m as base, but override on `data-size=m` below to match. */
+  font: var(--tui-font-text-ui-m);
+  font-family: var(--font-sans), var(--tui-font-text);
+  color: var(--tui-text-primary);
+}
+
+/* === Taiga root animations (ported from `@taiga-ui/core/components/root`) === */
+@keyframes tuiFade {
+  0% {
+    opacity: 0;
+  }
+}
+
+@keyframes tuiSlide {
+  0% {
+    transform: var(--tui-from, translateY(100%));
+  }
+}
+
+@keyframes tuiFadeOut {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes tuiSlideOut {
+  0% {
+    transform: none;
+  }
+  100% {
+    transform: var(--tui-from, translateY(100%));
+  }
+}
+
+.tui-enter,
+.tui-leave {
+  animation-duration: var(--tui-duration);
+  animation-timing-function: ease-in-out;
+}
+
+.tui-leave {
+  animation-direction: reverse;
+}
+
+/* === Taiga UI scrollbar (ported verbatim from `TuiScrollbar` + `TuiScrollControls`) === */
+.tui-scrollbar {
+  position: relative;
+  display: flex;
+  max-block-size: 100%;
+  isolation: isolate;
+  overflow: auto;
+  padding: 0.0625rem; /* 1px со всех сторон */
+}
+
+.tui-scrollbar._native-hidden {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.tui-scrollbar._native-hidden::-webkit-scrollbar,
+.tui-scrollbar._native-hidden::-webkit-scrollbar-thumb {
+  display: none;
+}
+
+.tui-scrollbar .t-hover-mode:not(:active) {
+  transition-property: opacity;
+  transition-duration: var(--tui-duration, 0.3s);
+  transition-timing-function: ease-in-out;
+  opacity: 0;
+}
+
+.tui-scrollbar:hover .t-hover-mode {
+  transition-property: opacity;
+  transition-duration: var(--tui-duration, 0.3s);
+  transition-timing-function: ease-in-out;
+  opacity: 1;
+}
+
+.tui-scrollbar .t-content {
+  isolation: isolate;
+  flex: 1;
+  flex-basis: auto;
+  inline-size: 100%;
+  block-size: max-content;
+}
+
+/* Sticky scroll controls host (this maps `tui-scroll-controls` :host to `.t-bars`) */
+.tui-scrollbar .t-bars {
+  position: sticky;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  inset-inline-start: 0;
+  min-inline-size: calc(100% - 1px);
+  min-block-size: calc(100% - 1px);
+  max-inline-size: calc(100% - 1px);
+  max-block-size: calc(100% - 1px);
+  margin-inline-end: calc(-100% + 1px);
+  pointer-events: none;
+  overflow: hidden;
+  color: var(--tui-text-primary);
+}
+
+.tui-scrollbar .t-bars .t-bar {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  pointer-events: auto;
+}
+
+.tui-scrollbar .t-bars .t-bar.tui-enter,
+.tui-scrollbar .t-bars .t-bar.tui-leave {
+  animation-name: tuiFade;
+}
+
+.tui-scrollbar .t-bars .t-bar_vertical {
+  top: 0;
+  inline-size: 0.875rem;
+  box-sizing: border-box;
+  padding-block-end: 0.5625rem; /* ~9px нижний отступ для ползунка */
+}
+
+@supports (inset-inline-end: 0) {
+  .tui-scrollbar .t-bars .t-bar_vertical {
+    right: unset;
+    inset-inline-end: 0;
+  }
+}
+
+.tui-scrollbar .t-bars .t-bar_horizontal {
+  left: 0;
+  inset-inline-start: 0;
+  block-size: 0.875rem;
+}
+
+.tui-scrollbar .t-bars .t-bar_has-horizontal {
+  bottom: 0.5rem;
+}
+
+.tui-scrollbar .t-bars .t-bar_has-vertical {
+  right: 0.5rem;
+}
+
+.tui-scrollbar .t-bars .t-thumb {
+  transition-property: all;
+  transition-duration: 0.15s;
+  transition-timing-function: ease-in-out;
+  position: absolute;
+  border-radius: 6.25rem;
+  border: 0.25rem solid transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-user-select: none;
+  user-select: none;
+  background: currentColor;
+  background-clip: content-box;
+  box-sizing: border-box;
+  transition-property: width, height, opacity;
+  opacity: 0.2;
+}
+
+.tui-scrollbar .t-bars .t-thumb:hover {
+  opacity: 0.24;
+}
+
+.tui-scrollbar .t-bars .t-thumb:active {
+  opacity: 0.48;
+}
+
+.tui-scrollbar .t-bars .t-bar_vertical .t-thumb {
+  right: 0;
+  inset-inline-end: 0;
+  inline-size: 0.75rem;
+  min-block-size: 1.25rem;
+}
+
+.tui-scrollbar .t-bars .t-bar_vertical:hover .t-thumb,
+.tui-scrollbar .t-bars .t-bar_vertical .t-thumb:active {
+  inline-size: 0.875rem;
+}
+
+.tui-scrollbar .t-bars .t-bar_horizontal .t-thumb {
+  bottom: 0;
+  block-size: 0.75rem;
+  min-inline-size: 1.25rem;
+}
+
+.tui-scrollbar .t-bars .t-bar_horizontal:hover .t-thumb,
+.tui-scrollbar .t-bars .t-bar_horizontal .t-thumb:active {
+  block-size: 0.875rem;
+}
+
+/* Match `textfield-host()` sizing for `data-size=l` (as in the reference). */
+.tui-combobox[data-size="l"] {
+  --tui-height: var(--tui-height-l);
+  font: var(--tui-font-text-m);
+  line-height: 1.25rem;
+  position: relative;
+  display: block;
+  text-align: start;
+  border-radius: var(--tui-radius-m);
+  block-size: var(--tui-height);
+  min-block-size: var(--tui-height);
+  max-block-size: var(--tui-height);
+}
+
+/* Taiga wrapper-like surface for textfield appearance (ported from wrapper.less). */
+.tui-combobox__surface[data-tuiwrapper][data-appearance="textfield"] {
+  transition: box-shadow var(--tui-duration), background var(--tui-duration);
+  position: relative;
+  display: flex;
+  align-items: center;
+  inline-size: 100%;
+  block-size: var(--tui-height);
+  border-radius: inherit;
+  background: var(--tui-background-base);
+  color: var(--tui-text-primary);
+  outline: none;
+  box-shadow: 0 0.125rem 0.1875rem rgba(0, 0, 0, 0.1);
+}
+
+.tui-combobox__surface[data-tuiwrapper][data-appearance="textfield"]::after {
+  transition: color var(--tui-duration);
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid currentColor;
+  pointer-events: none;
+  color: var(--tui-border-normal);
+}
+
+.tui-combobox__surface[data-tuiwrapper][data-appearance="textfield"][data-disabled] {
+  pointer-events: none;
+  opacity: var(--tui-disabled-opacity);
+  box-shadow: none;
+}
+
+.tui-combobox__surface[data-tuiwrapper][data-appearance="textfield"]:hover {
+  box-shadow: 0 0.125rem 0.3125rem rgba(0, 0, 0, 0.16);
+}
+
+.tui-combobox__surface[data-tuiwrapper][data-appearance="textfield"][data-open] {
+  box-shadow: none;
+}
+
+.tui-combobox__surface[data-tuiwrapper][data-appearance="textfield"][data-open]::after {
+  border-width: 2px;
+  color: var(--tui-background-accent-1);
+}
+
+@media screen {
+  [tuitheme="dark"] .tui-combobox__surface[data-tuiwrapper][data-appearance="textfield"] {
+    background: var(--tui-background-neutral-1);
+  }
+  [tuitheme="dark"]
+    .tui-combobox__surface[data-tuiwrapper][data-appearance="textfield"]:hover {
+    background: var(--tui-background-neutral-1-hover);
+  }
+  [tuitheme="dark"]
+    .tui-combobox__surface[data-tuiwrapper][data-appearance="textfield"][data-open] {
+    background: transparent;
+  }
+}
+
+/* === Primitive textfield-like structure === */
+.tui-combobox__surface {
+  border-radius: inherit;
+}
+
+.tui-combobox__positioner {
+  inline-size: var(--anchor-width);
+  max-inline-size: var(--anchor-width);
+}
+
+.tui-combobox .t-input {
+  font-family: var(--font-sans), var(--tui-font-text);
+  font-weight: 500;
+  appearance: none;
+  background: none;
+  border-width: 0;
+  border-radius: inherit;
+  color: var(--tui-text-primary);
+  caret-color: currentColor;
+  outline: none;
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  box-sizing: border-box;
+  white-space: nowrap;
+  overflow: hidden;
+
+  /* Taiga: placeholder hidden until focus */
+}
+
+.tui-combobox[data-size="l"] .t-input {
+  padding: 0 var(--tui-padding-l);
+  padding-inline-end: calc(var(--tui-padding-l) + 1.75rem); /* space for chevron */
+  padding-block-start: 1.25rem; /* reserve space for floating label */
+}
+
+.tui-combobox .t-input::placeholder {
+  color: var(--tui-text-tertiary);
+  opacity: 0;
+  transition: opacity var(--tui-duration);
+}
+
+.tui-combobox._focused .t-input::placeholder {
+  opacity: 1;
+}
+
+.tui-combobox .t-content {
+  display: flex;
+  block-size: 100%;
+  inline-size: 100%;
+  box-sizing: border-box;
+  align-items: center;
+  overflow: hidden;
+  /* Слева оставляем отступ, справа — убираем, чтобы правый блок (иконки)
+     вплотную примыкал к границе поля как в Taiga. */
+  padding-inline-start: var(--tui-padding-l);
+  padding-inline-end: 0;
+}
+
+.tui-combobox .t-wrapper {
+  flex: 1;
+  min-inline-size: 0;
+  padding-inline-end: 0.25rem;
+}
+
+.tui-combobox .t-placeholder {
+  display: block;
+  inline-size: 100%;
+  user-select: none;
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  /* `textfield-label()` key bits */
+  font: var(--tui-font-text-s);
+  font-family: var(--font-sans), var(--tui-font-text);
+  font-weight: 500;
+  color: var(--tui-text-secondary);
+  will-change: transform;
+  transition-property: transform, font-size, color, letter-spacing;
+  transition-duration: var(--tui-duration);
+  transition-timing-function: ease-in-out;
+  transform: translateY(0);
+}
+
+@supports (-webkit-hyphens: none) {
+  .tui-combobox .t-placeholder {
+    will-change: unset;
+    transition-property: transform, color, letter-spacing;
+  }
+}
+
+.tui-combobox .t-placeholder.t-placeholder_raised {
+  transform: translateY(-0.625rem);
+}
+
+.tui-combobox._focused .t-placeholder {
+  color: var(--tui-text-tertiary);
+}
+
+.tui-combobox[data-size="l"] .t-placeholder {
+  font: var(--tui-font-text-m);
+  font-family: var(--font-sans), var(--tui-font-text);
+  font-weight: 500;
+  line-height: 1.25rem;
+}
+
+.tui-combobox[data-size="l"] .t-placeholder.t-placeholder_raised {
+  font-size: 0.8156rem;
+}
+
+.tui-combobox[data-size="l"]._focused:not(._label-outside) .t-placeholder {
+  color: var(--tui-text-primary);
+}
+
+.tui-combobox .t-icons {
+  display: flex;
+  align-items: center;
+  /* Контейнер иконок по высоте поля и прижат к правой границе. */
+  block-size: 100%;
+  margin-inline-end: 0.25rem; /* Taiga size l chevron offset */
+  /* Между кнопкой очистки и Chevron контролируется margin у clear. */
+  gap: 0;
+}
+
+.tui-combobox__chevron,
+.tui-combobox__clear {
+  position: relative;
+  display: flex;
+  /* Базовые размеры переопределяются ниже для каждой кнопки. */
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  background: transparent;
+  /* Make interactive area rectangular and fill full right side */
+  /* Use opaque color; icon lightness is controlled via SVG opacity to avoid
+     dark intersection where strokes overlap (X icon). */
+  color: var(--tui-text-primary);
+  cursor: pointer;
+  pointer-events: auto;
+  border-radius: 0;
+  padding: 0;
+  transition: transform var(--tui-duration), color var(--tui-duration),
+    background-color var(--tui-duration);
+}
+
+/* Chevron: прямоугольная область шириной 48px (3rem), по высоте всего поля. */
+.tui-combobox__chevron {
+  inline-size: 3rem;  /* 48px */
+  block-size: 100%;
+}
+
+/* Кнопка очистки: квадрат 24px (1.5rem) с иконкой 16px (1rem), не растягивается. */
+.tui-combobox__clear {
+  inline-size: 1.5rem; /* 24px */
+  block-size: 1.5rem;  /* 24px */
+  /* Немного перекрываем область Chevron: смещаем clear вправо на 16px. */
+  margin-inline-end: -0.75rem; /* -16px */
+  /* При пересечении зон клика clear должна иметь приоритет над Chevron. */
+  z-index: 1;
+}
+
+.tui-combobox__clear svg {
+  inline-size: 1rem;
+  block-size: 1rem;
+  opacity: 0.4;
+  transition: opacity var(--tui-duration);
+}
+
+/* Размер иконки Chevron: 16px (1rem). */
+.tui-combobox__chevron svg {
+  inline-size: 1rem;
+  block-size: 1rem;
+  opacity: 0.4;
+  transition: opacity var(--tui-duration);
+}
+
+.tui-combobox__chevron:hover,
+.tui-combobox__clear:hover:not(:disabled) {
+  /* При ховере меняем только цвет иконки, без заливки фона. */
+  background: transparent;
+  color: var(--tui-text-primary);
+}
+
+.tui-combobox__chevron:hover svg {
+  opacity: 0.65;
+}
+
+.tui-combobox__clear:hover:not(:disabled) svg {
+  opacity: 0.65;
+}
+
+.tui-combobox__surface[data-open] .tui-combobox__chevron {
+  transform: rotate(180deg);
+}
+
+.tui-combobox__clear:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.tui-combobox__clear:disabled svg {
+  opacity: 0.25;
+}
+
+.tui-combobox__popup {
+  position: relative;
+  z-index: 50;
+  border-radius: var(--tui-radius-l);
+  inline-size: 100%;
+  max-inline-size: 100%;
+  background: var(--tui-background-elevation-1);
+  box-shadow: var(--tui-shadow-popup);
+  border: 1px solid var(--tui-border-normal);
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+
+
+/* Taiga-like dropdown enter/leave driven by Base UI presence attrs */
+.tui-combobox__popup[data-open],
+.tui-combobox__popup[data-starting-style] {
+  animation-name: tuiFade, tuiSlide;
+  animation-duration: var(--tui-duration);
+  animation-timing-function: ease-in-out;
+}
+
+.tui-combobox__popup[data-closed],
+.tui-combobox__popup[data-ending-style] {
+  animation-name: tuiFadeOut, tuiSlideOut;
+  animation-duration: var(--tui-duration);
+  animation-timing-function: ease-in-out;
+}
+
+/* Side-aware slide direction + origin (matches Taiga feel) */
+.tui-combobox__popup[data-side="bottom"] {
+  transform-origin: top;
+  --tui-from: translateY(-1rem);
+}
+
+.tui-combobox__popup[data-side="top"] {
+  transform-origin: bottom;
+  --tui-from: translateY(1rem);
+}
+
+/* Smooth Taiga-like shrink/grow while space changes */
+.tui-combobox__popup .tui-scrollbar {
+  transition: max-height var(--tui-duration-fast) ease-out;
+}
+
+/* Taiga dropdown appearance is driven by `.tui-enter/.tui-leave` + keyframes above.
+   `tui-dropdown` sets `animation-name: tuiFade,tuiSlide`. */
+.tui-combobox__popup.tui-enter,
+.tui-combobox__popup.tui-leave {
+  animation-name: tuiFade, tuiSlide;
+  pointer-events: auto;
+}
+
+.tui-combobox__list {
+  /* Scrolling is handled by shadcn `ScrollArea` wrapper */
+  max-block-size: none;
+  overflow: visible;
+  padding: 0.4375rem;
+}
+
+/* Popup scroll wrapper (shadcn ScrollArea root) */
+.tui-combobox__scrollarea[data-slot="scroll-area"] {
+  inline-size: 100%;
+  max-inline-size: 100%;
+  block-size: min(22.5rem, var(--available-height));
+}
+
+.tui-combobox__scrollarea [data-slot="scroll-area-viewport"] {
+  padding: 0;
+}
+
+/* Match Taiga scrollbar proportions/colors (shadcn thumb uses bg-border by default) */
+.tui-combobox__scrollarea [data-slot="scroll-area-scrollbar"][data-orientation="vertical"] {
+  inline-size: 0.875rem;
+  padding: 0;
+  border-left: 0;
+}
+
+.tui-combobox__scrollarea [data-slot="scroll-area-thumb"] {
+  border-radius: 6.25rem;
+  background: var(--tui-text-primary);
+  opacity: 0.2;
+}
+
+.tui-combobox__scrollarea [data-slot="scroll-area-thumb"]:hover {
+  opacity: 0.24;
+}
+
+.tui-combobox__scrollarea [data-slot="scroll-area-thumb"]:active {
+  opacity: 0.48;
+}
+
+.tui-combobox__item {
+  border-radius: calc(var(--tui-radius-m) - 0.125rem);
+  min-block-size: 2.75rem; /* 44px */
+  padding: 0.5rem 0.5625rem;
+  cursor: pointer;
+  user-select: none;
+  color: var(--tui-text-primary);
+  outline: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tui-combobox__tree-toggle-placeholder {
+  inline-size: 1.5rem; /* matches .data-list-item__toggler size */
+  block-size: 1.5rem;
+  flex: 0 0 auto;
+  margin-inline-end: 0.5rem; /* matches tree parent gap */
+}
+
+.tui-combobox__item[data-highlighted] {
+  background: var(--tui-background-neutral-1-hover);
+}
+
+.tui-combobox__item[data-selected] {
+  /* При выборе элемента меняем только галочку,
+     фон остаётся как у обычного элемента. */
+  background: transparent;
+}
+
+/* Ховер по выбранному элементу: та же подсветка, что и для обычного hover */
+.tui-combobox__item[data-selected][data-highlighted] {
+  background: var(--tui-background-neutral-1-hover);
+}
+
+.tui-combobox__item-label {
+  flex: 1;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.tui-combobox__item-label-main {
+  display: block;
+  /* Название модели переносим на новые строки, без обрезки "..." */
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.tui-combobox__item-label-secondary {
+  display: block;
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  font-weight: 500;
+  color: var(--tui-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tui-combobox__item-indicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-inline-start: 0.5rem;
+  color: var(--tui-text-action);
+}
+
+.tui-combobox__item-indicator svg {
+  inline-size: 1.5rem; /* 24px */
+  block-size: 1.5rem;  /* 24px */
+}
+
+.tui-combobox__group-separator {
+  block-size: 1px;
+  margin: 0.375rem 0.75rem;
+  background: var(--tui-border-normal);
+}
+
+/* Major block: Легковые / Грузовые / Мотоциклы */
+.tui-combobox__group-section {
+  padding: 0.5rem 0.5625rem 0.125rem;
+  margin: 0.125rem 0 0;
+  font-family: var(--font-sans), var(--tui-font-text);
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tui-text-secondary);
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--tui-background-neutral-1) 55%, transparent)
+  );
+  border-radius: calc(var(--tui-radius-m) - 0.125rem);
+}
+
+.tui-combobox__group-label {
+  padding: 0.375rem 0.5625rem 0.25rem;
+  margin: 0;
+  font-family: var(--font-sans), var(--tui-font-text);
+  font-size: .8125rem; /* slightly bigger than text-s */
+  line-height: 1.25rem;
+  font-weight: 600;
+  color: var(--tui-text-secondary);
+}
+
+/* Subheading under sectionTitle (Популярные / Все) */
+.tui-combobox__group-label_sub {
+  padding-top: 0.125rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--tui-text-secondary) 92%, var(--tui-text-primary));
+}
+
+.tui-combobox__tree-parent {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.5625rem;
+  min-block-size: 2.75rem; /* align with items */
+  border-radius: calc(var(--tui-radius-m) - 0.125rem);
+  color: var(--tui-text-primary);
+  cursor: pointer;
+}
+
+.tui-combobox__tree-parent:hover {
+  background: var(--tui-background-neutral-1-hover);
+}
+
+/* Autodoc/Taiga-like toggler: wrapper + tui-icon with `--t-icon: url(...)` */
+.data-list-item__toggler {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  user-select: none;
+  flex: 0 0 auto;
+  /* Filled background: black on light, white on dark */
+  background: var(--tui-background-button-dropdown-default);
+  /* Make icon contrast with background */
+  color: var(--tui-background-base);
+}
+
+.data-list-item__toggler:focus-visible {
+  outline: 2px solid var(--tui-border-focus);
+  outline-offset: 2px;
+}
+
+/* `tui-icon` element (ported behavior): center content. */
+.tui-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1rem;
+  block-size: 1rem;
+  flex: 0 0 auto;
+}
+
+/* Render SVG url from CSS variable as mask (Taiga-like). */
+.tui-icon[data-icon="svg"] {
+  background: currentColor;
+  -webkit-mask-image: var(--t-icon);
+  mask-image: var(--t-icon);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+
+.tui-combobox__tree-parent-label {
+  flex: 1;
+  min-inline-size: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tui-combobox__tree-children {
+  /* Keep full-width highlight for children items:
+     indent is applied to the item padding, not to the container width. */
+  padding-inline-start: 0;
+}
+
+.tui-combobox__tree-child {
+  padding-inline-start: 3rem;
+  padding-inline-end: 0.75rem;
+}
+
+.tui-combobox__empty {
+  padding: 0.75rem;
+  color: var(--tui-text-tertiary);
+}
+
+/* === Theme toggle button (simple Taiga-like control) === */
+.tui-theme-toggle {
+  border: 1px solid var(--tui-border-normal);
+  background: var(--tui-background-neutral-1);
+  color: var(--tui-text-primary);
+  border-radius: 999px;
+  padding: 0.5rem 0.75rem;
+  font: var(--tui-font-text-s);
+  cursor: pointer;
+  transition: background var(--tui-duration), border-color var(--tui-duration);
+}
+
+.tui-theme-toggle:hover {
+  background: var(--tui-background-neutral-1-hover);
+  border-color: var(--tui-border-hover);
+}
+
+
+
