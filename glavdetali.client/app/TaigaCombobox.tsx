@@ -110,6 +110,8 @@ export function TaigaCombobox({
     popupElRef.current = node;
   }, []);
   const anchorRef = React.useRef<HTMLDivElement | null>(null);
+  const commitSelectionRef = React.useRef(false);
+  const isOpenRef = React.useRef(false);
   const [popupSide, setPopupSide] = React.useState<"top" | "bottom">(popupPreferredSide);
   const [expandedIds, setExpandedIds] = React.useState<Set<string>>(() => new Set());
   const isControlled = value !== undefined;
@@ -174,6 +176,7 @@ export function TaigaCombobox({
         const entry = entries[0];
         if (!entry) return;
         if (entry.isIntersecting) return;
+        isOpenRef.current = false;
         setOpen(false);
       },
       {
@@ -292,6 +295,7 @@ export function TaigaCombobox({
     }
     setQuery("");
     setFilterEnabled(false);
+    isOpenRef.current = false;
     setOpen(false);
   }, [disabled, isControlled, onValueChange]);
 
@@ -310,6 +314,7 @@ export function TaigaCombobox({
         inputValue={query}
         value={currentValue}
         onValueChange={(next) => {
+          commitSelectionRef.current = true;
           onValueChange?.(next ?? null);
           if (!isControlled) {
             setUncontrolledValue(next ?? null);
@@ -320,6 +325,8 @@ export function TaigaCombobox({
         }}
         onOpenChange={(next) => {
           if (next) {
+            commitSelectionRef.current = false;
+            isOpenRef.current = true;
             setPopupSide(popupSideFromFreeSpace(anchorRef.current, popupPreferredSide));
             setOpen(true);
             // When opening by click/focus we want to show ALL items (including selected).
@@ -329,6 +336,9 @@ export function TaigaCombobox({
             return;
           }
 
+          isOpenRef.current = false;
+          setFilterEnabled(false);
+          commitSelectionRef.current = false;
           setOpen(false);
         }}
         onInputValueChange={(next) => {
@@ -336,6 +346,7 @@ export function TaigaCombobox({
           // eslint-disable-next-line no-console
           console.log("[TaigaCombobox] inputValue:", next);
           setQuery(next);
+          if (!isOpenRef.current || commitSelectionRef.current) return;
           setFilterEnabled(true);
         }}
         disabled={disabled}
@@ -359,6 +370,7 @@ export function TaigaCombobox({
 
             e.preventDefault();
             e.stopPropagation();
+            isOpenRef.current = false;
             setOpen(false);
           }}
           {...({ "data-tuiwrapper": "" } as unknown as Record<string, string>)}
