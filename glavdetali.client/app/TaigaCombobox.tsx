@@ -110,7 +110,6 @@ export function TaigaCombobox({
     popupElRef.current = node;
   }, []);
   const anchorRef = React.useRef<HTMLDivElement | null>(null);
-  const commitSelectionRef = React.useRef(false);
   const isOpenRef = React.useRef(false);
   const [popupSide, setPopupSide] = React.useState<"top" | "bottom">(popupPreferredSide);
   const [expandedIds, setExpandedIds] = React.useState<Set<string>>(() => new Set());
@@ -313,41 +312,54 @@ export function TaigaCombobox({
         open={open}
         inputValue={query}
         value={currentValue}
-        onValueChange={(next) => {
-          commitSelectionRef.current = true;
+        onValueChange={(next, eventDetails) => {
           onValueChange?.(next ?? null);
           if (!isControlled) {
             setUncontrolledValue(next ?? null);
+          }
+          // Full erase is treated by Base UI as clearing the selected value.
+          // Keep the typed query; filtering is handled in onInputValueChange.
+          if (eventDetails?.reason === "input-clear") {
+            setFilterEnabled(false);
+            return;
           }
           // После выбора показываем выбранное значение в поле
           setQuery(next ?? "");
           setFilterEnabled(false);
         }}
-        onOpenChange={(next) => {
+        onOpenChange={(next, eventDetails) => {
           if (next) {
-            commitSelectionRef.current = false;
             isOpenRef.current = true;
             setPopupSide(popupSideFromFreeSpace(anchorRef.current, popupPreferredSide));
             setOpen(true);
-            // When opening by click/focus we want to show ALL items (including selected).
-            // Filtering is enabled only after the user types.
-            setFilterEnabled(false);
+            // Click/focus: show ALL items. Typing/paste already turns the filter on
+            // in onInputValueChange; resetting it here would flash the full list.
+            const openedByTyping =
+              eventDetails?.reason === "input-change" ||
+              eventDetails?.reason === "input-paste";
+            if (!openedByTyping) {
+              setFilterEnabled(false);
+            }
             if (!query && currentValue) setQuery(currentValue);
             return;
           }
 
+          // Keep typed (including unmatched) text and the current selected value.
+          // Do not disable the filter here: the popup still animates out, and
+          // resetting it would flash the full list over "Nothing found".
           isOpenRef.current = false;
-          setFilterEnabled(false);
-          commitSelectionRef.current = false;
           setOpen(false);
         }}
-        onInputValueChange={(next) => {
+        onInputValueChange={(next, eventDetails) => {
+          const reason = eventDetails?.reason;
           // Debug: логируем ввод пользователя в консоль
           // eslint-disable-next-line no-console
-          console.log("[TaigaCombobox] inputValue:", next);
+          console.log("[TaigaCombobox] inputValue:", next, reason);
+          // Keep unmatched typed text on close: ignore programmatic sync
+          // (none / item-press / input-clear from Base UI resetting to selected value).
+          if (reason !== "input-change" && reason !== "input-paste") return;
           setQuery(next);
-          if (!isOpenRef.current || commitSelectionRef.current) return;
-          setFilterEnabled(true);
+          setFilterEnabled(next.trim().length > 0);
         }}
         disabled={disabled}
         autoHighlight={false}
