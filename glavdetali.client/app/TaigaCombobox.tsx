@@ -308,7 +308,7 @@ export function TaigaCombobox({
       <Combobox.Root
         open={open}
         inputValue={query}
-        value={currentValue ?? undefined}
+        value={currentValue}
         onValueChange={(next) => {
           onValueChange?.(next ?? null);
           if (!isControlled) {
