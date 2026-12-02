@@ -86,9 +86,52 @@ function ComboboxInput({
   )
 }
 
+type ComboboxPopupSide = "top" | "bottom"
+
+function popupSideFromFreeSpace(
+  el: { getBoundingClientRect: () => DOMRect } | null | undefined
+): ComboboxPopupSide {
+  if (!el || typeof window === "undefined") return "bottom"
+  const rect = el.getBoundingClientRect()
+  const spaceAbove = rect.top
+  const spaceBelow = window.innerHeight - rect.bottom
+  return spaceAbove > spaceBelow ? "top" : "bottom"
+}
+
+function resolveComboboxAnchor(
+  anchor: ComboboxPrimitive.Positioner.Props["anchor"]
+): { getBoundingClientRect: () => DOMRect } | null {
+  if (typeof document === "undefined") return null
+
+  if (anchor) {
+    if (typeof Element !== "undefined" && anchor instanceof Element) {
+      return anchor
+    }
+    if (typeof anchor === "object" && "current" in anchor) {
+      const current = (anchor as React.RefObject<Element | null>).current
+      if (current) return current
+    }
+    if (typeof anchor === "object" && "getBoundingClientRect" in anchor) {
+      return anchor as { getBoundingClientRect: () => DOMRect }
+    }
+  }
+
+  const active = document.activeElement
+  if (active instanceof HTMLElement) {
+    return active.closest("[data-slot=input-group]") ?? active
+  }
+
+  const expanded = document.querySelector('[aria-expanded="true"]')
+  if (expanded instanceof HTMLElement) {
+    return expanded.closest("[data-slot=input-group]") ?? expanded
+  }
+
+  return null
+}
+
 function ComboboxContent({
   className,
-  side = "bottom",
+  side,
   sideOffset = 6,
   align = "start",
   alignOffset = 0,
@@ -99,21 +142,25 @@ function ComboboxContent({
     ComboboxPrimitive.Positioner.Props,
     "side" | "align" | "sideOffset" | "alignOffset" | "anchor"
   >) {
+  const resolvedSide =
+    side ?? popupSideFromFreeSpace(resolveComboboxAnchor(anchor))
+
   return (
     <ComboboxPrimitive.Portal>
       <ComboboxPrimitive.Positioner
-        side={side}
+        side={resolvedSide}
         sideOffset={sideOffset}
         align={align}
         alignOffset={alignOffset}
         anchor={anchor}
+        collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
         className="isolate z-50"
       >
         <ComboboxPrimitive.Popup
           data-slot="combobox-content"
           data-chips={!!anchor}
           className={cn(
-            "tui-combobox__popup group/combobox-content max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-[calc(var(--anchor-width)+--spacing(7))] overflow-hidden data-[chips=true]:min-w-(--anchor-width) *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-8 *:data-[slot=input-group]:border-input/30 *:data-[slot=input-group]:bg-input/30 *:data-[slot=input-group]:shadow-none",
+            "tui-combobox__popup group/combobox-content max-h-[var(--available-height,100vh)] w-(--anchor-width) max-w-(--available-width) min-w-[calc(var(--anchor-width)+--spacing(7))] overflow-hidden data-[chips=true]:min-w-(--anchor-width) *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-8 *:data-[slot=input-group]:border-input/30 *:data-[slot=input-group]:bg-input/30 *:data-[slot=input-group]:shadow-none",
             className
           )}
           {...props}
@@ -128,7 +175,7 @@ function ComboboxList({ className, ...props }: ComboboxPrimitive.List.Props) {
     <ComboboxPrimitive.List
       data-slot="combobox-list"
       className={cn(
-        "no-scrollbar max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--available-height)---spacing(9)))] scroll-py-1 overflow-y-auto overscroll-contain p-1 data-empty:p-0",
+        "no-scrollbar max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--available-height,100vh)---spacing(9)))] scroll-py-1 overflow-y-auto overscroll-contain p-1 data-empty:p-0",
         className
       )}
       {...props}

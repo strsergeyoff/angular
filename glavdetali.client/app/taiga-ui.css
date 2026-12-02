@@ -681,11 +681,6 @@
   --tui-from: translateY(1rem);
 }
 
-/* Smooth Taiga-like shrink/grow while space changes */
-.tui-combobox__popup .tui-scrollbar {
-  transition: max-height var(--tui-duration-fast) ease-out;
-}
-
 /* Taiga dropdown appearance is driven by `.tui-enter/.tui-leave` + keyframes above.
    `tui-dropdown` sets `animation-name: tuiFade,tuiSlide`. */
 .tui-combobox__popup.tui-enter,
@@ -705,7 +700,7 @@
 .tui-combobox__scrollarea[data-slot="scroll-area"] {
   inline-size: 100%;
   max-inline-size: 100%;
-  block-size: min(22.5rem, var(--available-height));
+  block-size: min(22.5rem, var(--available-height, 100vh));
 }
 
 .tui-combobox__scrollarea [data-slot="scroll-area-viewport"] {

@@ -60,8 +60,8 @@ export type TaigaComboboxProps = {
   matcher?: TaigaComboboxMatcher;
   className?: string;
   /**
-   * Preferred popup side. Taiga behavior: prefer "top", shrink until min height,
-   * then flip to bottom only if not enough space.
+   * Fallback popup side when the field is not in the DOM yet.
+   * When opening, side is chosen by free space above vs below the field.
    */
   popupPreferredSide?: "top" | "bottom";
   /** Max popup height (CSS size). Default matches design. */
@@ -72,6 +72,17 @@ export type TaigaComboboxProps = {
 
 const defaultMatcher: TaigaComboboxMatcher = (item, search) =>
   item.toLowerCase().includes(search.trim().toLowerCase());
+
+function popupSideFromFreeSpace(
+  anchorEl: { getBoundingClientRect: () => DOMRect } | null | undefined,
+  fallback: "top" | "bottom"
+): "top" | "bottom" {
+  if (!anchorEl || typeof window === "undefined") return fallback;
+  const rect = anchorEl.getBoundingClientRect();
+  const spaceAbove = rect.top;
+  const spaceBelow = window.innerHeight - rect.bottom;
+  return spaceAbove > spaceBelow ? "top" : "bottom";
+}
 
 export function TaigaCombobox({
   label,
@@ -99,6 +110,7 @@ export function TaigaCombobox({
     popupElRef.current = node;
   }, []);
   const anchorRef = React.useRef<HTMLDivElement | null>(null);
+  const [popupSide, setPopupSide] = React.useState<"top" | "bottom">(popupPreferredSide);
   const [expandedIds, setExpandedIds] = React.useState<Set<string>>(() => new Set());
   const isControlled = value !== undefined;
   const [uncontrolledValue, setUncontrolledValue] = React.useState<string | null>(
@@ -308,6 +320,7 @@ export function TaigaCombobox({
         }}
         onOpenChange={(next) => {
           if (next) {
+            setPopupSide(popupSideFromFreeSpace(anchorRef.current, popupPreferredSide));
             setOpen(true);
             // When opening by click/focus we want to show ALL items (including selected).
             // Filtering is enabled only after the user types.
@@ -428,8 +441,9 @@ export function TaigaCombobox({
 
         <Combobox.Portal>
           <Combobox.Positioner
-            side={popupPreferredSide}
+            side={popupSide}
             sideOffset={4}
+            collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
             className="tui-combobox__positioner"
           >
             <Combobox.Popup
@@ -447,7 +461,7 @@ export function TaigaCombobox({
               }}
             >
               <TuiScrollbar
-                maxHeight={`min(${popupMaxHeight}, max(0px, calc(var(--available-height, 100000px) - 8px)))`}
+                maxHeight={`min(${popupMaxHeight}, max(0px, calc(var(--available-height, 100vh) - 8px)))`}
                 visibility="always"
               >
                 <Combobox.List className="tui-combobox__list">
